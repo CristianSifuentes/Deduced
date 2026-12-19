@@ -8,6 +8,7 @@ La idea central del curso: antes de escribir código en Python, JavaScript o PHP
 
 ## Índice
 
+0. [Mapa mental y ruta corta](#mapa-mental-y-ruta-corta)
 1. [Fundamentos del pensamiento computacional](#1-fundamentos-del-pensamiento-computacional)
 2. [Estructuras de datos básicas](#2-estructuras-de-datos-básicas)
 3. [Operaciones, comparaciones y lógica](#3-operaciones-comparaciones-y-lógica)
@@ -15,6 +16,89 @@ La idea central del curso: antes de escribir código en Python, JavaScript o PHP
 5. [Aplicaciones prácticas](#5-aplicaciones-prácticas)
 6. [Ejercicios](#ejercicios)
 7. [Recursos](#recursos)
+
+## Mapa mental y ruta corta
+
+Todo el curso cabe en **seis verbos**: pensar, guardar, calcular, decidir, repetir y aplicar. El resto es sintaxis.
+
+> Versión interactiva (conceptos clicables, pruebas marcables y chuleta de sintaxis): [`mapa/index.html`](mapa/index.html). Descárgala y ábrela en el navegador.
+
+```mermaid
+mindmap
+  root((Pensamiento lógico))
+    Pensar
+      Algoritmo
+      Diagrama de flujo
+      Pseudocódigo
+      PSeInt
+    Guardar
+      Tipos de dato
+      Variable
+      Acumulador
+      Constante
+      Lista y matriz
+    Calcular
+      Aritmética y precedencia
+      Módulo %
+      Funciones de texto
+    Decidir
+      Comparación
+      Booleano
+      Y / O / NO
+      Tabla de verdad
+      Si / SiNo
+      Anidado
+      Según
+    Repetir y organizar
+      Mientras
+      Repetir
+      Para
+      Funciones
+    Aplicar
+      Python: edad canina
+      JS: palíndromo
+      PHP: adivina el número
+      Reto: ascensor
+```
+
+### Ruta corta (≈ 6 h)
+
+Si pasas la prueba de una etapa, sáltate sus videos.
+
+| Etapa | Clases | Tiempo | Idea central | Prueba |
+|---|---|---|---|---|
+| 1. Pensar en pasos | 1–4 | 45 min | Pasos ordenados + estrategia; el programa se verifica solo | Puente en ≤ 15 min validado en PSeInt |
+| 2. Guardar datos | 5–8 | 1 h | Cada dato tiene tipo y lugar: variable, constante, lista, matriz | Conversor de 3 monedas por índice, mostrando el país |
+| 3. Transformar datos | 9–10 | 1 h | Operaciones; `%` responde "cada cuántas veces" | Billetera: 20.000 acreditado, 2.200 comisión, 23.800 balance |
+| 4. Decidir | 11–13 | 1 h 30 | Comparación → booleano → `Y` / `O` / `NO` | Registro con 5 reglas y bandera `registro_valido` |
+| 5. Repetir, modularizar, aplicar | 14–19 | 1 h 45 | Bucles + funciones; después solo cambia la sintaxis | Cajero con menú en bucle y funciones; luego el ascensor |
+
+### Hilo conductor
+
+El curso reutiliza un mismo problema y le agrega una herramienta por clase. Recuerda el problema y recordarás el concepto.
+
+| Problema | Clases | Conceptos que va sumando |
+|---|---|---|
+| Puente y linterna | 2–4 | algoritmo → acumulador → condicional |
+| Conversor de monedas | 5–8 | tipos → constante → listas paralelas → índice |
+| Billetera virtual | 9–12 | aritmética y `%` → texto → comparación → `Y` / `O` |
+| Cajero automático | 13–15 | Si → anidado → Según → bucle → función |
+
+### Chuleta: misma idea, cuatro sintaxis
+
+| Idea | PSeInt | Python | JavaScript | PHP |
+|---|---|---|---|---|
+| Mostrar | `Escribir "Hola"` | `print("Hola")` | `console.log("Hola")` | `echo "Hola";` |
+| Pedir dato | `Leer x` | `x = input()` | `x = prompt()` | `$x = fgets(STDIN);` |
+| Constante | `DOLAR = 4258` | `DOLAR = 4258` | `const DOLAR = 4258` | `const DOLAR = 4258;` |
+| Igual / distinto | `==` · `<>` | `==` · `!=` | `===` · `!==` | `===` · `!==` |
+| Y / O / NO | `Y` · `O` · `NO` | `and` · `or` · `not` | `&&` · `\|\|` · `!` | `&&` · `\|\|` · `!` |
+| Si / sino | `Si … Entonces … SiNo` | `if … elif … else` | `if … else if … else` | `if … elseif … else` |
+| Varias opciones | `Segun x Hacer` | `match x:` | `switch (x)` | `switch ($x)` |
+| Mientras | `Mientras c Hacer` | `while c:` | `while (c)` | `while ($c)` |
+| Al menos una vez | `Repetir … Hasta Que c` | `while True: … break` | `do { } while (c)` | `do { } while ($c);` |
+| N veces | `Para i<-0 Hasta n` | `for i in range(n)` | `for (let i=0; i<n; i++)` | `for ($i=0; $i<$n; $i++)` |
+| Largo de texto | `Longitud(s)` | `len(s)` | `s.length` | `strlen($s)` |
 
 ## Notas
 
