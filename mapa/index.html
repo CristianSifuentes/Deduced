@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mapa de Pensamiento Lógico</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: plano técnico — mapa mental horizontal arriba, ruta de estudio secuencial abajo, chuleta al final */
+:root {
+  --bg: #f3f5f8;
+  --surface: #ffffff;
+  --ink: #17202e;
+  --muted: #5a6577;
+  --line: #d5dbe4;
+  --accent: #2557c7;
+  --b1: #2557c7; /* pensar */
+  --b2: #7a4cc2; /* guardar */
+  --b3: #0e8a7a; /* calcular */
+  --b4: #c26a12; /* decidir */
+  --b5: #c23a55; /* repetir */
+  --b6: #4f6b16; /* aplicar */
+  --code-bg: #eef1f6;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11161f; --surface: #19202c; --ink: #e6ebf3; --muted: #9aa5b8; --line: #2c3545;
+    --accent: #7ea4ff; --b1: #7ea4ff; --b2: #b996f0; --b3: #4fc9b6; --b4: #f0a65a; --b5: #f07f96; --b6: #a7c766;
+    --code-bg: #212a38; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11161f; --surface: #19202c; --ink: #e6ebf3; --muted: #9aa5b8; --line: #2c3545;
+  --accent: #7ea4ff; --b1: #7ea4ff; --b2: #b996f0; --b3: #4fc9b6; --b4: #f0a65a; --b5: #f07f96; --b6: #a7c766;
+  --code-bg: #212a38; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 40px 64px;
+}
+.wrap { max-width: 1120px; margin: 0 auto; display: grid; gap: 56px; }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; line-height: 1.15; }
+h1 { font-size: clamp(30px, 5vw, 44px); letter-spacing: -0.01em; }
+h2 { font-size: 26px; }
+h3 { font-size: 17px; }
+p { margin: 0; }
+code, pre { font-family: var(--mono); font-size: 13px; }
+.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.lede { max-width: 66ch; color: var(--muted); font-size: 16px; }
+header { display: grid; gap: 14px; }
+.section-head { display: grid; gap: 6px; margin-bottom: 20px; }
+.section-head p { color: var(--muted); max-width: 70ch; }
+
+/* --- Mapa --- */
+.map-box { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+.map-scroll { overflow-x: auto; }
+.map-scroll svg { display: block; width: 100%; min-width: 780px; height: auto; }
+.map-hint { font-size: 13px; color: var(--muted); padding: 10px 16px; border-top: 1px solid var(--line); }
+svg text { font-family: var(--body); fill: var(--ink); }
+.leaf { cursor: pointer; }
+.leaf:focus { outline: none; }
+.leaf:focus-visible .leaf-label, .leaf:hover .leaf-label { text-decoration: underline; }
+.leaf.sel .leaf-label { font-weight: 600; }
+.leaf.sel circle { r: 7; }
+
+.detail { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; padding: 22px; border-top: 1px solid var(--line); }
+.detail .what { display: grid; gap: 10px; align-content: start; }
+.tag { display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.detail pre { margin: 0; background: var(--code-bg); border-radius: 8px; padding: 14px 16px; overflow-x: auto; line-height: 1.5; }
+.detail .tip { font-size: 14px; color: var(--muted); }
+.detail .tip strong { color: var(--ink); }
+
+/* --- Ruta --- */
+.route { display: grid; gap: 0; counter-reset: step; }
+.step { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 18px; position: relative; padding-bottom: 28px; }
+.step:not(:last-child)::before { content: ""; position: absolute; left: 27px; top: 52px; bottom: 0; width: 2px; background: var(--line); }
+.step-mark { width: 56px; height: 52px; display: grid; place-items: center; }
+.step-mark svg { width: 56px; height: 52px; }
+.step-body { display: grid; gap: 10px; padding-top: 4px; }
+.step-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; }
+.meta { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.col { display: grid; gap: 4px; align-content: start; font-size: 14px; }
+.col b { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+.col ul { margin: 0; padding-left: 18px; }
+.check { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+.check input { margin-top: 3px; accent-color: var(--accent); }
+.check label { cursor: pointer; }
+
+/* --- Hilo --- */
+.thread { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.case { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 8px; align-content: start; }
+.case .meta { display: block; }
+.case p { font-size: 14px; color: var(--muted); }
+.case .teaches { font-size: 14px; color: var(--ink); }
+
+/* --- Chuleta --- */
+.table-scroll { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+table { border-collapse: collapse; width: 100%; min-width: 680px; }
+th, td { text-align: left; padding: 9px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+td { font-size: 14px; }
+td code { white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+
+/* --- Reglas --- */
+.rules { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 28px; margin: 0; padding: 0; list-style: none; }
+.rules li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 8px; font-size: 14px; }
+.rules li span { font-family: var(--mono); color: var(--accent); font-weight: 500; }
+
+.progress { font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.progress strong { color: var(--ink); }
+
+@media (max-width: 760px) {
+  .detail { grid-template-columns: minmax(0, 1fr); }
+  .cols { grid-template-columns: minmax(0, 1fr); }
+  .thread { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rules { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 460px) {
+  .thread { grid-template-columns: minmax(0, 1fr); }
+  .step { grid-template-columns: 40px minmax(0, 1fr); gap: 12px; }
+  .step-mark, .step-mark svg { width: 40px; height: 40px; }
+  .step:not(:last-child)::before { left: 19px; top: 42px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .leaf circle { transition: r .15s ease; }
+}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <span class="eyebrow">Curso de Pensamiento Lógico · Platzi · 19 clases</span>
+  <h1>Mapa de Pensamiento Lógico</h1>
+  <p class="lede">El curso enseña seis verbos: <strong>pensar, guardar, calcular, decidir, repetir y aplicar</strong>. Todo lo demás es sintaxis. Este mapa agrupa las 19 clases por idea, no por orden de video, para que aprendas cada concepto una vez y lo reconozcas en cualquier lenguaje.</p>
+</header>
+
+<section>
+  <div class="section-head">
+    <span class="eyebrow">1 · Mapa mental</span>
+    <h2>Los seis verbos y lo que cuelga de cada uno</h2>
+    <p>Toca cualquier concepto para ver su definición en una línea, un ejemplo mínimo y en qué clase aparece.</p>
+  </div>
+  <div class="map-box">
+    <div class="map-scroll"><svg id="map" role="group" aria-label="Mapa mental del curso"></svg></div>
+    <div class="map-hint">Lee el mapa de izquierda a derecha: primero piensas el problema, guardas y transformas datos, y después decides, repites y lo llevas a un lenguaje real.</div>
+    <div class="detail" id="detail" aria-live="polite"></div>
+  </div>
+</section>
+
+<section>
+  <div class="section-head">
+    <span class="eyebrow">2 · Ruta corta</span>
+    <h2>Cinco etapas, unas 6 horas en total</h2>
+    <p>Cada etapa tiene una sola idea central, lo mínimo que debes poder hacer y una prueba para saber si ya puedes avanzar. Si pasas la prueba, sáltate los videos de esa etapa. El símbolo de cada etapa es el del diagrama de flujo que domina en ella.</p>
+  </div>
+  <div class="route" id="route"></div>
+  <p class="progress" id="progress"></p>
+</section>
+
+<section>
+  <div class="section-head">
+    <span class="eyebrow">3 · Hilo conductor</span>
+    <h2>Cuatro problemas que no sueltas</h2>
+    <p>El curso reutiliza el mismo problema durante varias clases y le agrega una herramienta nueva cada vez. Si recuerdas el problema, recuerdas el concepto. Ese es el truco para no perder contexto.</p>
+  </div>
+  <div class="thread">
+    <article class="case">
+      <span class="meta">Clases 2–4</span>
+      <h3>El puente y la linterna</h3>
+      <p>4 personas (1, 2, 5 y 8 min), 2 a la vez, una linterna, 15 min de límite.</p>
+      <p class="teaches">Algoritmo → variable acumuladora → condicional que valida la estrategia.</p>
+    </article>
+    <article class="case">
+      <span class="meta">Clases 5–8</span>
+      <h3>Conversor de monedas</h3>
+      <p>El usuario elige una moneda por número y obtiene la conversión.</p>
+      <p class="teaches">Tipos de dato → constante <code>DOLAR</code> → listas paralelas → índice elegido por el usuario.</p>
+    </article>
+    <article class="case">
+      <span class="meta">Clases 9–12</span>
+      <h3>Billetera virtual</h3>
+      <p>Cashback cada 5 transferencias, comisión del 4 % sobre $200.000, registro de usuarios.</p>
+      <p class="teaches">Aritmética y <code>%</code> → funciones de texto → comparación → <code>Y</code> / <code>O</code>.</p>
+    </article>
+    <article class="case">
+      <span class="meta">Clases 13–15</span>
+      <h3>Cajero automático</h3>
+      <p>Clave, cambio de clave, menú de saldo, depósito y retiro.</p>
+      <p class="teaches">Si simple → anidado → Según → bucle del menú → función de retiro.</p>
+    </article>
+  </div>
+</section>
+
+<section>
+  <div class="section-head">
+    <span class="eyebrow">4 · Chuleta</span>
+    <h2>La misma idea en cuatro sintaxis</h2>
+    <p>Aprende el concepto en pseudocódigo una sola vez. Pasar a otro lenguaje es buscar la fila correspondiente.</p>
+  </div>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Idea</th><th>PSeInt</th><th>Python</th><th>JavaScript</th><th>PHP</th></tr></thead>
+      <tbody>
+        <tr><td>Mostrar</td><td><code>Escribir "Hola"</code></td><td><code>print("Hola")</code></td><td><code>console.log("Hola")</code></td><td><code>echo "Hola";</code></td></tr>
+        <tr><td>Pedir dato</td><td><code>Leer x</code></td><td><code>x = input()</code></td><td><code>x = prompt()</code></td><td><code>$x = fgets(STDIN);</code></td></tr>
+        <tr><td>Asignar</td><td><code>x = 0</code></td><td><code>x = 0</code></td><td><code>let x = 0</code></td><td><code>$x = 0;</code></td></tr>
+        <tr><td>Constante</td><td><code>DOLAR = 4258</code></td><td><code>DOLAR = 4258</code></td><td><code>const DOLAR = 4258</code></td><td><code>const DOLAR = 4258;</code></td></tr>
+        <tr><td>Lista</td><td><code>Dimension a[3]</code></td><td><code>a = [1, 2, 3]</code></td><td><code>const a = [1, 2, 3]</code></td><td><code>$a = [1, 2, 3];</code></td></tr>
+        <tr><td>Igual / distinto</td><td><code>==</code> · <code>&lt;&gt;</code></td><td><code>==</code> · <code>!=</code></td><td><code>===</code> · <code>!==</code></td><td><code>===</code> · <code>!==</code></td></tr>
+        <tr><td>Y / O / NO</td><td><code>Y</code> · <code>O</code> · <code>NO</code></td><td><code>and</code> · <code>or</code> · <code>not</code></td><td><code>&amp;&amp;</code> · <code>||</code> · <code>!</code></td><td><code>&amp;&amp;</code> · <code>||</code> · <code>!</code></td></tr>
+        <tr><td>Si / sino</td><td><code>Si … Entonces … SiNo</code></td><td><code>if … elif … else</code></td><td><code>if … else if … else</code></td><td><code>if … elseif … else</code></td></tr>
+        <tr><td>Varias opciones</td><td><code>Segun x Hacer</code></td><td><code>match x:</code></td><td><code>switch (x)</code></td><td><code>switch ($x)</code></td></tr>
+        <tr><td>Mientras</td><td><code>Mientras c Hacer</code></td><td><code>while c:</code></td><td><code>while (c)</code></td><td><code>while ($c)</code></td></tr>
+        <tr><td>Al menos una vez</td><td><code>Repetir … Hasta Que c</code></td><td><code>while True: … break</code></td><td><code>do { } while (c)</code></td><td><code>do { } while ($c);</code></td></tr>
+        <tr><td>N veces</td><td><code>Para i&lt;-0 Hasta n</code></td><td><code>for i in range(n)</code></td><td><code>for (let i=0;i&lt;n;i++)</code></td><td><code>for ($i=0;$i&lt;$n;$i++)</code></td></tr>
+        <tr><td>Largo de texto</td><td><code>Longitud(s)</code></td><td><code>len(s)</code></td><td><code>s.length</code></td><td><code>strlen($s)</code></td></tr>
+        <tr><td>Resto</td><td><code>a % b</code></td><td><code>a % b</code></td><td><code>a % b</code></td><td><code>$a % $b</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <div class="section-head">
+    <span class="eyebrow">5 · Reglas para estudiar menos</span>
+    <h2>Cómo usar este mapa</h2>
+  </div>
+  <ul class="rules">
+    <li><span>→</span><div><strong>Diagrama antes que código.</strong> Si no puedes dibujarlo con óvalos, rectángulos y rombos, todavía no entiendes el problema.</div></li>
+    <li><span>→</span><div><strong>Prueba primero, video después.</strong> Intenta la prueba de cada etapa; mira la clase solo si fallas.</div></li>
+    <li><span>→</span><div><strong>Un problema, muchas herramientas.</strong> Mantén abiertos el puente y el cajero, y agrégales cada concepto nuevo.</div></li>
+    <li><span>→</span><div><strong>Deja que el programa se verifique solo.</strong> Una variable más un condicional sustituyen el cálculo mental.</div></li>
+    <li><span>→</span><div><strong>Arma la tabla de verdad</strong> cuando combines más de dos condiciones.</div></li>
+    <li><span>→</span><div><strong>Cambia de lenguaje al final.</strong> Las clases 16–18 son la misma lógica con otra sintaxis: usa la chuleta.</div></li>
+  </ul>
+</section>
+
+</div>
+
+<script>
+const BRANCHES = [
+  { id: "pensar", name: "Pensar", sub: "algoritmos", color: "--b1", side: "L", leaves: [
+    { n: "Algoritmo", d: "Pasos ordenados y precisos que resuelven un problema concreto, como una receta.", c: "Inicio\n  cruzan 1 y 2\n  vuelve 1\n  ...\nFin", cl: "Clase 2", t: "Tener los pasos no basta: necesitas una <strong>estrategia</strong> (quién cruza, quién vuelve)." },
+    { n: "Diagrama de flujo", d: "El algoritmo dibujado: óvalo = inicio/fin, rectángulo = acción, rombo = decisión, paralelogramo = entrada/salida.", c: "( Inicio )\n    ↓\n[ tiempo = 0 ]\n    ↓\n< ¿tiempo <= 15? >\n  sí ↙     ↘ no", cl: "Clases 2–3", t: "Dibujar primero te obliga a decidir el orden antes de pensar en sintaxis." },
+    { n: "Pseudocódigo", d: "El algoritmo en texto con palabras reservadas en español. Es el puente entre el diagrama y un lenguaje real.", c: "Algoritmo problema_puente\n  Escribir \"Hola\"\nFinAlgoritmo", cl: "Clase 4", t: "Nombres sin espacios ni símbolos. Comentarios con <code>//</code>." },
+    { n: "PSeInt", d: "Programa gratuito que ejecuta pseudocódigo. Te permite probar estrategias en segundos.", c: "// botón verde = ejecutar\nEscribir \"Tiempo: \", tiempo", cl: "Clase 4", t: "Configúralo para que los índices empiecen en <strong>0</strong>." }
+  ]},
+  { id: "guardar", name: "Guardar", sub: "datos", color: "--b2", side: "L", leaves: [
+    { n: "Tipos de dato", d: "Número (se opera), texto entre comillas (no se opera aunque parezca número) y booleano (verdadero/falso).", c: "27      → número\n\"27\"    → texto\nVerdadero → booleano", cl: "Clase 5", t: "Muchos errores vienen de un tipo mal asignado, como una fecha guardada como texto." },
+    { n: "Variable", d: "Contenedor con nombre para un dato que cambia durante la ejecución.", c: "monto_usuario = 0\nLeer monto_usuario", cl: "Clases 3 y 6", t: "Declárala e inicialízala arriba del todo." },
+    { n: "Acumulador", d: "Variable cuyo nuevo valor es el anterior más algo nuevo. Así se lleva un total.", c: "tiempo = 0\ntiempo = tiempo + 8\ntiempo = tiempo + 1", cl: "Clase 3", t: "Es el patrón detrás de cualquier suma, contador o saldo." },
+    { n: "Constante", d: "Valor fijo durante la ejecución, en MAYÚSCULAS por convención.", c: "DOLAR = 4258\nconversion = monto * DOLAR", cl: "Clase 6", t: "Se cambia en <strong>un solo lugar</strong>. Escribir el número a mano en varios sitios causa inconsistencias." },
+    { n: "Lista y matriz", d: "Lista: varios datos con un nombre y un índice desde 0. Matriz: cada posición con filas y columnas.", c: "Dimension monedas[3]\nmonedas[0] = \"dólar\"\nDimension info[3, 2]\ninfo[0, 1] = \"EE. UU.\"", cl: "Clases 7–8", t: "Dos listas paralelas se relacionan por el mismo índice: <code>monedas[i]</code> ↔ <code>valores[i]</code>." }
+  ]},
+  { id: "calcular", name: "Calcular", sub: "operaciones", color: "--b3", side: "L", leaves: [
+    { n: "Aritmética", d: "+ − * / con precedencia: primero * y /, después + y −. Usa paréntesis si dudas.", c: "total = 10*18000 + 3*25000\n// 255000", cl: "Clase 9", t: "Un paréntesis mal puesto cambia el resultado sin dar error." },
+    { n: "Módulo %", d: "El resto de una división. Sirve para \"cada N veces\" y para saber cuántas quedan pendientes.", c: "pendientes = 13 % 5   // 3\ncashback = 3 * 2000  // 6000", cl: "Clase 9", t: "También se usa para saber si un número es par: <code>n % 2 == 0</code>." },
+    { n: "Funciones de texto", d: "Concatenar, Mayusculas, Subcadena y Longitud transforman cadenas.", c: "inicial = Subcadena(nombre, 0, 0)\ntam = Longitud(nombre)", cl: "Clase 10", t: "Longitud + Subcadena permite recortar el final de un texto." }
+  ]},
+  { id: "decidir", name: "Decidir", sub: "lógica", color: "--b4", side: "R", leaves: [
+    { n: "Comparación", d: "> < >= <= = <> comparan dos valores y siempre devuelven un booleano.", c: "Longitud(usuario) >= 8\nedad > 17", cl: "Clase 11", t: "En PSeInt, <code>==</code> para texto y <code>=</code> para números." },
+    { n: "Booleano", d: "Solo dos estados: verdadero/falso, 1/0, encendido/apagado.", c: "registro_valido = Verdadero\n// si algo falla:\nregistro_valido = Falso", cl: "Clases 5 y 11", t: "Una <strong>bandera</strong> booleana resume muchas validaciones en una sola variable." },
+    { n: "Y / O / NO", d: "Y: todas verdaderas. O: al menos una. NO: invierte el valor.", c: "Si edad > 17 Y edad < 100 Entonces\n  Escribir \"ok\"\nFinSi", cl: "Clase 12", t: "Una línea con <code>Y</code> reemplaza dos condicionales separados." },
+    { n: "Tabla de verdad", d: "Lista de todas las combinaciones de entradas y su resultado.", c: "A  B  A Y B\nF  F  F\nF  V  F\nV  F  F\nV  V  V", cl: "Clase 12", t: "Con n condiciones hay 2ⁿ filas. Úsala para expresiones de 3 o más condiciones." },
+    { n: "Si / SiNo", d: "Condicional simple o doble: un camino si se cumple y otro si no.", c: "Si clave == correcta Entonces\n  Escribir \"Bienvenido\"\nSiNo\n  Escribir \"Clave incorrecta\"\nFinSi", cl: "Clases 3, 4 y 13", t: "En el diagrama es el rombo." },
+    { n: "Anidado", d: "Un Si dentro de otro: la segunda pregunta solo existe si la primera se cumplió.", c: "Si clave == correcta Entonces\n  Si opcion = 1 Entonces\n    Leer nueva_clave\n  FinSi\nFinSi", cl: "Clase 13", t: "Útil con 2 o 3 niveles. Con más, cambia a Según o a funciones." },
+    { n: "Según", d: "Condicional múltiple: un camino por cada valor posible (switch / match).", c: "Segun menu Hacer\n  1: Escribir saldo\n  2: // depositar\n  De Otro Modo: Escribir \"Adiós\"\nFinSegun", cl: "Clase 13", t: "Ideal para menús." }
+  ]},
+  { id: "repetir", name: "Repetir y organizar", sub: "flujo", color: "--b5", side: "R", leaves: [
+    { n: "Mientras", d: "Evalúa la condición ANTES de ejecutar. Puede ejecutarse cero veces.", c: "Mientras menu <> 4 Hacer\n  Leer menu\nFinMientras", cl: "Clase 14", t: "Si la variable de la condición nunca cambia, el bucle es infinito." },
+    { n: "Repetir", d: "Ejecuta primero y evalúa DESPUÉS. Siempre corre al menos una vez.", c: "Repetir\n  Leer menu\nHasta Que menu = 4", cl: "Clase 14", t: "El bucle natural para menús y para validar entradas." },
+    { n: "Para", d: "Repite un número conocido de veces con un contador automático.", c: "Para i <- 0 Hasta 2 Hacer\n  Escribir monedas[i]\nFinPara", cl: "Clase 14", t: "El compañero natural de las listas." },
+    { n: "Funciones", d: "Un bloque con nombre, parámetros y valor de retorno. Divide el problema y evita repetir código.", c: "Funcion r <- Retirar(monto, saldo)\n  Si monto <= saldo Entonces\n    r <- saldo - monto\n  SiNo\n    r <- saldo\n  FinSi\nFinFuncion", cl: "Clase 15", t: "Se declaran antes del Algoritmo. No dupliques su lógica fuera de ella." }
+  ]},
+  { id: "aplicar", name: "Aplicar", sub: "lenguajes reales", color: "--b6", side: "R", leaves: [
+    { n: "Python: edad canina", d: "1er año = 15, 2º = +9 y cada año siguiente = +5. Valida la entrada con while.", c: "if edad <= 1: h = edad * 15\nelif edad <= 2: h = 15 + (edad-1)*9\nelse: h = 24 + (edad-2)*5", cl: "Clase 16", t: "Usa validación + condicional múltiple + conversión de unidades." },
+    { n: "JS: palíndromo", d: "Limpiar, separar en letras, invertir, unir y comparar.", c: "const l = t.replaceAll(\" \",\"\").toLowerCase();\nl === l.split(\"\").reverse().join(\"\")", cl: "Clase 17", t: "Usa funciones de texto + listas + comparación." },
+    { n: "PHP: adivina", d: "Número aleatorio y do-while hasta acertar, con pistas mayor/menor.", c: "$s = rand(1, 100);\ndo { /* leer y comparar */ }\nwhile ($x != $s);", cl: "Clase 18", t: "Usa Repetir + Si anidado + acumulador de intentos." },
+    { n: "Reto: ascensor", d: "10 pisos, 4 pasajeros, mínimo de paradas. Agrupa por dirección.", c: "Subida: 2 → 3 → 4 → 10\nBajada: 8 → 7 → 5 → 1\n// 8 paradas", cl: "Clase 19", t: "Junta todo lo anterior: datos, decisiones y bucles. Diagrama primero." }
+  ]}
+];
+
+const STEPS = [
+  { shape: "oval", title: "Pensar en pasos", time: "45 min", classes: "Clases 1–4", color: "--b1",
+    idea: "Un problema se resuelve con pasos ordenados y una estrategia, y el programa debe poder comprobar solo si funcionó.",
+    must: ["Dibujar un diagrama con inicio, acciones y una decisión", "Pasarlo a PSeInt y ejecutarlo"],
+    skip: ["El debate sobre IA de la clase 1 (basta con leer el resumen)"],
+    test: "Resuelve el puente en 15 min o menos y haz que PSeInt imprima si la estrategia funcionó." },
+  { shape: "rect", title: "Guardar datos", time: "1 h", classes: "Clases 5–8", color: "--b2",
+    idea: "Cada dato tiene un tipo y un lugar: variable, constante, lista o matriz.",
+    must: ["Distinguir \"27\" de 27", "Usar una constante en vez de repetir un valor", "Acceder a una lista con un índice elegido por el usuario"],
+    skip: ["El detalle de formatos de Excel"],
+    test: "Arma el conversor de 3 monedas: el usuario elige 0, 1 o 2 y ve el resultado y el país de la moneda." },
+  { shape: "para", title: "Transformar datos", time: "1 h", classes: "Clases 9–10", color: "--b3",
+    idea: "Las operaciones convierten datos en respuestas; el módulo responde \"cada cuántas veces\".",
+    must: ["Precedencia y paréntesis", "Usar % para ciclos", "Longitud y Subcadena"],
+    skip: [],
+    test: "Calcula para la billetera: cashback acreditado 20.000, comisión 2.200 y balance 23.800." },
+  { shape: "diamond", title: "Decidir", time: "1 h 30 min", classes: "Clases 11–13", color: "--b4",
+    idea: "Toda decisión es una comparación que da un booleano. Los booleanos se combinan con Y/O/NO.",
+    must: ["Validar con >=, <> y longitud", "Combinar condiciones con Y", "Elegir entre Si, anidado y Según"],
+    skip: ["NAND y NOR (basta con saber que existen)"],
+    test: "Valida un registro: nombre ≥ 8, 17 < edad ≤ 100, contraseñas iguales, y una bandera registro_valido." },
+  { shape: "loop", title: "Repetir, modularizar y aplicar", time: "1 h 45 min", classes: "Clases 14–19", color: "--b5",
+    idea: "Los bucles mantienen vivo el programa y las funciones lo dividen en piezas reutilizables. Después, solo cambia la sintaxis.",
+    must: ["Elegir entre Mientras, Repetir y Para", "Escribir una función con parámetros y retorno", "Traducir un algoritmo a Python o JS con la chuleta"],
+    skip: ["Ver los tres videos de lenguajes: elige uno y usa la chuleta para los demás"],
+    test: "Cajero completo con menú en bucle y funciones Retirar y Depositar; luego el ascensor en el lenguaje que prefieras." }
+];
+
+const NS = "http://www.w3.org/2000/svg";
+const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+const cssVar = v => `var(${v})`;
+
+let selected = null;
+
+function drawMap() {
+  const svg = document.getElementById("map");
+  const ROW = 34, GAP = 26, TOP = 40;
+  const W = 1200;
+  const sides = { L: BRANCHES.filter(b => b.side === "L"), R: BRANCHES.filter(b => b.side === "R") };
+  const heights = {};
+  for (const s of ["L", "R"]) {
+    heights[s] = sides[s].reduce((a, b) => a + b.leaves.length * ROW, 0) + (sides[s].length - 1) * GAP;
+  }
+  const H = Math.max(heights.L, heights.R) + TOP * 2;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const cx = W / 2, cy = H / 2;
+  const gEdges = el("g", { fill: "none", "stroke-width": 2 }, svg);
+  const gNodes = el("g", {}, svg);
+
+  for (const s of ["L", "R"]) {
+    let y = (H - heights[s]) / 2;
+    const bx = s === "L" ? 400 : 800;
+    const lx = s === "L" ? 250 : 950;
+    for (const b of sides[s]) {
+      const ys = b.leaves.map((_, i) => y + ROW / 2 + i * ROW);
+      const by = (ys[0] + ys[ys.length - 1]) / 2;
+      const col = cssVar(b.color);
+      // centro → rama
+      el("path", { d: `M${cx},${cy} C${(cx + bx) / 2},${cy} ${(cx + bx) / 2},${by} ${bx},${by}`, stroke: col, "stroke-opacity": .55 }, gEdges);
+      // rama → hojas
+      b.leaves.forEach((leaf, i) => {
+        const ly = ys[i];
+        el("path", { d: `M${bx},${by} C${(bx + lx) / 2},${by} ${(bx + lx) / 2},${ly} ${lx},${ly}`, stroke: col, "stroke-opacity": .35, "stroke-width": 1.5 }, gEdges);
+        const g = el("g", { class: "leaf", tabindex: 0, role: "button", "aria-label": leaf.n }, gNodes);
+        el("circle", { cx: lx, cy: ly, r: 5, fill: col }, g);
+        const t = el("text", { x: s === "L" ? lx - 12 : lx + 12, y: ly + 5, "text-anchor": s === "L" ? "end" : "start", "font-size": 15, class: "leaf-label" }, g);
+        t.textContent = leaf.n;
+        // zona de clic amplia
+        el("rect", { x: s === "L" ? lx - 190 : lx - 8, y: ly - 14, width: 198, height: 28, fill: "transparent" }, g);
+        leaf._g = g; leaf._b = b;
+        g.addEventListener("click", () => select(leaf));
+        g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(leaf); } });
+      });
+      // nodo de rama
+      const label = b.name;
+      const w = Math.max(110, label.length * 10 + 34);
+      const bxr = s === "L" ? bx - w / 2 : bx - w / 2;
+      el("rect", { x: bxr, y: by - 24, width: w, height: 48, rx: 10, fill: "var(--surface)", stroke: col, "stroke-width": 2 }, gNodes);
+      const bt = el("text", { x: bx, y: by - 2, "text-anchor": "middle", "font-size": 16, "font-weight": 700, style: "font-family: var(--display)" }, gNodes);
+      bt.textContent = label;
+      const bs = el("text", { x: bx, y: by + 15, "text-anchor": "middle", "font-size": 12, style: "fill: var(--muted); font-family: var(--mono)" }, gNodes);
+      bs.textContent = b.sub;
+      y += b.leaves.length * ROW + GAP;
+    }
+  }
+  // centro
+  el("ellipse", { cx, cy, rx: 112, ry: 44, fill: "var(--ink)" }, gNodes);
+  const c1 = el("text", { x: cx, y: cy - 3, "text-anchor": "middle", "font-size": 18, "font-weight": 700, style: "fill: var(--bg); font-family: var(--display)" }, gNodes);
+  c1.textContent = "Pensamiento";
+  const c2 = el("text", { x: cx, y: cy + 18, "text-anchor": "middle", "font-size": 18, "font-weight": 700, style: "fill: var(--bg); font-family: var(--display)" }, gNodes);
+  c2.textContent = "lógico";
+}
+
+function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+
+function select(leaf) {
+  if (selected) selected._g.classList.remove("sel");
+  selected = leaf;
+  leaf._g.classList.add("sel");
+  const b = leaf._b;
+  document.getElementById("detail").innerHTML = `
+    <div class="what">
+      <span class="tag"><span class="dot" style="background:${cssVar(b.color)}"></span>${b.name} · ${leaf.cl}</span>
+      <h3>${leaf.n}</h3>
+      <p>${esc(leaf.d)}</p>
+      <p class="tip">${leaf.t}</p>
+    </div>
+    <pre><code>${esc(leaf.c)}</code></pre>`;
+}
+
+function shapeSvg(kind, color) {
+  const c = cssVar(color);
+  const common = `fill="var(--surface)" stroke="${c}" stroke-width="2.5"`;
+  const shapes = {
+    oval: `<ellipse cx="28" cy="26" rx="24" ry="14" ${common}/>`,
+    rect: `<rect x="6" y="12" width="44" height="28" rx="3" ${common}/>`,
+    para: `<polygon points="14,12 52,12 42,40 4,40" ${common}/>`,
+    diamond: `<polygon points="28,4 52,26 28,48 4,26" ${common}/>`,
+    loop: `<path d="M14 26a14 14 0 1 1 4 10" fill="none" stroke="${c}" stroke-width="2.5"/><polygon points="12,32 22,36 14,42" fill="${c}"/>`
+  };
+  return `<svg viewBox="0 0 56 52" aria-hidden="true">${shapes[kind]}</svg>`;
+}
+
+const STORE = "mapa-pl-checks";
+function loadChecks() { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch { return {}; } }
+function saveChecks(v) { try { localStorage.setItem(STORE, JSON.stringify(v)); } catch {} }
+
+function drawRoute() {
+  const checks = loadChecks();
+  const route = document.getElementById("route");
+  route.innerHTML = STEPS.map((s, i) => `
+    <div class="step">
+      <div class="step-mark">${shapeSvg(s.shape, s.color)}</div>
+      <div class="step-body">
+        <div class="step-top"><span class="meta">Etapa ${i + 1}</span><h3>${s.title}</h3><span class="meta">${s.classes} · ≈ ${s.time}</span></div>
+        <p>${s.idea}</p>
+        <div class="cols">
+          <div class="col"><b>Debes poder</b><ul>${s.must.map(m => `<li>${m}</li>`).join("")}</ul></div>
+          <div class="col"><b>Puedes saltarte</b>${s.skip.length ? `<ul>${s.skip.map(m => `<li>${m}</li>`).join("")}</ul>` : `<span>Nada: todo es base.</span>`}</div>
+          <div class="col"><b>Clases</b><span>${s.classes}</span></div>
+        </div>
+        <div class="check"><input type="checkbox" id="chk-${i}" ${checks[i] ? "checked" : ""}><label for="chk-${i}"><strong>Prueba:</strong> ${s.test}</label></div>
+      </div>
+    </div>`).join("");
+  route.addEventListener("change", e => {
+    if (!e.target.matches("input[type=checkbox]")) return;
+    const v = loadChecks(); v[e.target.id.slice(4)] = e.target.checked; saveChecks(v); updateProgress();
+  });
+  updateProgress();
+}
+function updateProgress() {
+  const done = document.querySelectorAll("#route input:checked").length;
+  document.getElementById("progress").innerHTML = `Pruebas superadas: <strong>${done} de ${STEPS.length}</strong>. Se guardan solo en este navegador.`;
+}
+
+drawMap();
+drawRoute();
+select(BRANCHES[0].leaves[0]);
+</script>
+</body>
+</html>
